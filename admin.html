@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#5c1c42" />
+    <title>Admin Dashboard &ndash; 6,000 English Learning Entries</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+  </head>
+  <body class="admin-body">
+    <header class="site-header admin-header">
+      <div class="container nav-inner">
+        <a href="/" class="brand-logo" aria-label="Return to Storefront">
+          <span class="brand-mark" aria-hidden="true">6K</span>
+          <span class="brand-text">
+            <span class="brand-title">6,000 English Learning Entries</span>
+            <span class="brand-author">Admin Portal &middot; Gyan Singh</span>
+          </span>
+        </a>
+
+        <div class="admin-header-actions">
+          <span class="admin-user-pill" id="admin-user-badge" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span id="admin-user-id-label">admin</span>
+          </span>
+          <a href="/" class="btn btn-secondary btn-sm">View Store</a>
+          <button type="button" class="btn btn-outline-accent btn-sm" id="admin-logout-btn" hidden>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div class="container">
+        <!-- Loading State -->
+        <section class="admin-auth-shell" id="admin-loading-panel" aria-live="polite">
+          <div class="admin-auth-card">
+            <p class="admin-auth-subtitle">Checking admin session...</p>
+          </div>
+        </section>
+
+        <!-- First-Run Admin Setup Card -->
+        <section class="admin-auth-shell" id="admin-setup-panel" hidden>
+          <div class="admin-auth-card">
+            <div class="admin-auth-badge">First-Time Setup</div>
+            <h1>Create Admin User ID &amp; Password</h1>
+            <p class="admin-auth-subtitle">
+              Set your private Admin User ID and password to protect orders, UPI verification, and ebook files.
+            </p>
+
+            <form id="admin-setup-form" class="admin-form" novalidate>
+              <div class="form-group">
+                <label for="setup-user-id">Admin User ID <span class="required-mark" aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="setup-user-id"
+                  name="userId"
+                  required
+                  autocomplete="username"
+                  placeholder="e.g. gyan.admin or gyanm775@gmail.com"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="setup-password">Password (min 8 characters) <span class="required-mark" aria-hidden="true">*</span></label>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="setup-password"
+                    name="passcode"
+                    required
+                    minlength="8"
+                    autocomplete="new-password"
+                    placeholder="Create a strong password"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    data-toggle-password="setup-password"
+                    aria-label="Show password"
+                  >
+                    Show
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="setup-password-confirm">Confirm Password <span class="required-mark" aria-hidden="true">*</span></label>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="setup-password-confirm"
+                    name="confirmPasscode"
+                    required
+                    minlength="8"
+                    autocomplete="new-password"
+                    placeholder="Re-enter password"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    data-toggle-password="setup-password-confirm"
+                    aria-label="Show confirm password"
+                  >
+                    Show
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="setup-admin-slug">Private Secret Admin Path (Recommended &mdash; Hides /admin)</label>
+                <div class="slug-input-row">
+                  <span class="slug-prefix" aria-hidden="true">/</span>
+                  <input
+                    type="text"
+                    id="setup-admin-slug"
+                    name="adminSlug"
+                    maxlength="48"
+                    autocomplete="off"
+                    placeholder="e.g. gyan-panel-775 (leave blank for /admin)"
+                  />
+                  <button type="button" class="btn btn-secondary btn-xs" id="setup-generate-slug-btn">
+                    Generate Secret
+                  </button>
+                </div>
+                <p class="admin-field-hint">
+                  When set, public visitors hitting /admin get 404 Not Found. Only your private URL opens this dashboard.
+                </p>
+              </div>
+
+              <p class="form-feedback form-error" id="setup-error-msg" role="alert" hidden></p>
+
+              <button type="submit" class="btn btn-primary btn-full btn-lg" id="setup-submit-btn">
+                Create Admin Account &rarr;
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Admin Sign-In Card -->
+        <section class="admin-auth-shell" id="admin-login-panel" hidden>
+          <div class="admin-auth-card">
+            <div class="admin-auth-badge">Secure Admin Access</div>
+            <h1>Admin Dashboard Login</h1>
+            <p class="admin-auth-subtitle">
+              Sign in with your Admin User ID and password to manage orders, verify UPI payments, and update ebook files.
+            </p>
+
+            <form id="admin-login-form" class="admin-form" novalidate>
+              <div class="form-group" id="login-user-id-group">
+                <label for="login-user-id">Admin User ID <span class="required-mark" aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="login-user-id"
+                  name="userId"
+                  required
+                  autocomplete="username"
+                  placeholder="Enter your Admin User ID"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="login-password">Password <span class="required-mark" aria-hidden="true">*</span></label>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="login-password"
+                    name="passcode"
+                    required
+                    autocomplete="current-password"
+                    placeholder="Enter your admin password"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    data-toggle-password="login-password"
+                    aria-label="Show password"
+                  >
+                    Show
+                  </button>
+                </div>
+              </div>
+
+              <p class="form-feedback form-error" id="login-error-msg" role="alert" hidden></p>
+
+              <button type="submit" class="btn btn-primary btn-full btn-lg" id="login-submit-btn">
+                Sign In to Dashboard &rarr;
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Authenticated Admin Dashboard -->
+        <section class="admin-dashboard" id="admin-dashboard-panel" hidden>
+          <div class="admin-dash-top">
+            <div>
+              <h1 class="admin-dash-title">Store &amp; Order Dashboard</h1>
+              <p class="admin-dash-sub">
+                Monitor verified payments, review pending UPI UTRs, view sample leads, and manage your PDF &amp; UPI QR settings.
+              </p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="admin-refresh-btn">
+              Refresh Data
+            </button>
+          </div>
+
+          <p class="form-feedback form-error" id="dash-global-error" role="alert" hidden></p>
+          <p class="form-feedback form-success" id="dash-global-success" role="status" hidden></p>
+
+          <!-- KPI Cards -->
+          <div class="admin-kpi-grid" aria-label="Store metrics">
+            <article class="admin-kpi-card">
+              <span class="kpi-label">Total Revenue</span>
+              <strong class="kpi-value" id="kpi-revenue">&#8377;0</strong>
+              <span class="kpi-note">From verified paid orders</span>
+            </article>
+            <article class="admin-kpi-card">
+              <span class="kpi-label">Paid Orders</span>
+              <strong class="kpi-value" id="kpi-paid-count">0</strong>
+              <span class="kpi-note">Ebook unlocked &amp; delivered</span>
+            </article>
+            <article class="admin-kpi-card">
+              <span class="kpi-label">Pending UPI</span>
+              <strong class="kpi-value" id="kpi-pending-count">0</strong>
+              <span class="kpi-note">Awaiting UTR review</span>
+            </article>
+            <article class="admin-kpi-card">
+              <span class="kpi-label">Sample Leads</span>
+              <strong class="kpi-value" id="kpi-leads-count">0</strong>
+              <span class="kpi-note">Free 5-page PDF requests</span>
+            </article>
+          </div>
+
+          <!-- Dashboard Navigation Tabs -->
+          <div class="admin-tabs" role="tablist" aria-label="Dashboard sections">
+            <button
+              type="button"
+              class="admin-tab is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="tab-orders"
+              data-admin-tab="orders"
+            >
+              Orders &amp; Payments
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-leads"
+              data-admin-tab="leads"
+            >
+              Sample Leads &amp; Support
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-store"
+              data-admin-tab="store"
+            >
+              Storefront &amp; Checkout
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-content"
+              data-admin-tab="content"
+            >
+              Content &amp; Media (CMS)
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-settings"
+              data-admin-tab="settings"
+            >
+              E-book, Cover &amp; UPI
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-account"
+              data-admin-tab="account"
+            >
+              Account &amp; Security
+            </button>
+          </div>
+
+          <!-- Tab 1: Orders -->
+          <div class="admin-tab-panel" id="tab-orders" role="tabpanel">
+            <div class="admin-link-banner" id="resent-link-banner" hidden>
+              <div class="admin-link-banner-copy">
+                <strong id="resent-link-title">Fresh Download Link Ready</strong>
+                <code class="admin-link-code" id="resent-link-url"></code>
+              </div>
+              <div class="admin-inline-actions">
+                <button type="button" class="btn btn-primary btn-xs" id="copy-resent-link-btn">Copy Link</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="dismiss-resent-link-btn">Dismiss</button>
+              </div>
+            </div>
+
+            <div class="admin-toolbar">
+              <div class="admin-search-box">
+                <label for="orders-search-input" class="sr-only">Search orders</label>
+                <input
+                  type="search"
+                  id="orders-search-input"
+                  placeholder="Search by Order ID, customer name, email, or UTR..."
+                />
+              </div>
+
+              <div class="admin-toolbar-right">
+                <div class="admin-filter-group" role="group" aria-label="Filter orders by status">
+                  <button type="button" class="filter-chip is-active" data-order-filter="all">All</button>
+                  <button type="button" class="filter-chip" data-order-filter="pending_verification">Pending UPI</button>
+                  <button type="button" class="filter-chip" data-order-filter="paid">Paid</button>
+                  <button type="button" class="filter-chip" data-order-filter="created">Created</button>
+                  <button type="button" class="filter-chip" data-order-filter="failed">Failed</button>
+                </div>
+                <button type="button" class="btn btn-secondary btn-xs" id="export-orders-btn">
+                  Export Orders CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Order ID &amp; Date</th>
+                      <th>Customer</th>
+                      <th>Method / UTR</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="orders-table-body">
+                    <tr>
+                      <td colspan="6" class="admin-empty-cell">Loading orders...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Leads & Support -->
+          <div class="admin-tab-panel" id="tab-leads" role="tabpanel" hidden>
+            <div class="admin-two-col">
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h2>Free Sample PDF Leads</h2>
+                  <div class="admin-head-tools">
+                    <button type="button" class="btn btn-secondary btn-xs" id="export-leads-btn">
+                      Export CSV
+                    </button>
+                    <span class="admin-count-badge" id="leads-badge-count">0</span>
+                  </div>
+                </div>
+                <div class="admin-list-stack" id="leads-list"></div>
+              </div>
+
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h2>Support Requests</h2>
+                  <span class="admin-count-badge" id="tickets-badge-count">0</span>
+                </div>
+                <div class="admin-list-stack" id="tickets-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Storefront & Checkout Controls -->
+          <div class="admin-tab-panel" id="tab-store" role="tabpanel" hidden>
+            <div class="admin-card admin-settings-card">
+              <div class="admin-section-title-row">
+                <div>
+                  <h2>Live Storefront &amp; Checkout Controls</h2>
+                  <p class="admin-card-desc">
+                    Control sales availability, payment methods, landing page copy, support contact info, and PDF delivery limits in real time.
+                  </p>
+                </div>
+                <div class="admin-meta-pills">
+                  <span class="admin-fixed-badge">Edition Price: &#8377;199 (Fixed)</span>
+                  <span class="admin-count-badge" id="store-override-badge">Default Config</span>
+                </div>
+              </div>
+
+              <form id="admin-store-settings-form" class="admin-form" novalidate>
+                <div class="admin-toggle-grid">
+                  <label class="admin-toggle-card" for="store-checkout-enabled">
+                    <div class="admin-toggle-text">
+                      <strong>Accept Online Orders (Checkout)</strong>
+                      <span>Turn off to temporarily pause purchases across the entire site.</span>
+                    </div>
+                    <input type="checkbox" id="store-checkout-enabled" class="admin-switch" checked />
+                  </label>
+
+                  <label class="admin-toggle-card" for="store-sample-enabled">
+                    <div class="admin-toggle-text">
+                      <strong>Free 5-Page Sample PDF</strong>
+                      <span>Show or hide the free sample download option in Preview.</span>
+                    </div>
+                    <input type="checkbox" id="store-sample-enabled" class="admin-switch" checked />
+                  </label>
+
+                  <label class="admin-toggle-card" for="store-razorpay-enabled">
+                    <div class="admin-toggle-text">
+                      <strong>Razorpay Gateway Checkout</strong>
+                      <span>Allow Cards, NetBanking &amp; UPI via Razorpay popup.</span>
+                    </div>
+                    <input type="checkbox" id="store-razorpay-enabled" class="admin-switch" checked />
+                  </label>
+
+                  <label class="admin-toggle-card" for="store-upi-enabled">
+                    <div class="admin-toggle-text">
+                      <strong>Direct / Razorpay UPI QR</strong>
+                      <span>Enable instant QR code &amp; UTR submission fallback.</span>
+                    </div>
+                    <input type="checkbox" id="store-upi-enabled" class="admin-switch" />
+                  </label>
+
+                  <label class="admin-toggle-card" for="store-whatsapp-enabled">
+                    <div class="admin-toggle-text">
+                      <strong>Floating WhatsApp Help Button</strong>
+                      <span>Show or hide the bottom-right WhatsApp chat shortcut.</span>
+                    </div>
+                    <input type="checkbox" id="store-whatsapp-enabled" class="admin-switch" />
+                  </label>
+                </div>
+
+                <div class="form-group">
+                  <label for="store-paused-message">Notice Shown When Checkout Is Paused</label>
+                  <input
+                    type="text"
+                    id="store-paused-message"
+                    maxlength="240"
+                    placeholder="Checkout is temporarily paused for maintenance. Please contact support for assistance."
+                  />
+                </div>
+
+                <div class="admin-two-col">
+                  <div class="form-group">
+                    <label for="store-book-title">E-book Brand Title</label>
+                    <input type="text" id="store-book-title" required maxlength="120" />
+                  </div>
+                  <div class="form-group">
+                    <label for="store-author-name">Author Display Name</label>
+                    <input type="text" id="store-author-name" required maxlength="80" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="store-hero-headline">Landing Page Hero Headline</label>
+                  <input type="text" id="store-hero-headline" required maxlength="180" />
+                </div>
+
+                <div class="form-group">
+                  <label for="store-hero-subheadline">Landing Page Hero Subheading</label>
+                  <textarea id="store-hero-subheadline" rows="2" required maxlength="320"></textarea>
+                </div>
+
+                <div class="admin-two-col">
+                  <div class="form-group">
+                    <label for="store-support-email">Support Email Address</label>
+                    <input type="email" id="store-support-email" required maxlength="180" />
+                  </div>
+                  <div class="form-group">
+                    <label for="store-whatsapp-number">Support WhatsApp Number (with country code)</label>
+                    <input type="text" id="store-whatsapp-number" required maxlength="18" placeholder="918052593075" />
+                  </div>
+                </div>
+
+                <div class="admin-two-col">
+                  <div class="form-group">
+                    <label for="store-expiry-hours">Download Link Expiry (Hours, 1&ndash;168)</label>
+                    <input type="number" id="store-expiry-hours" min="1" max="168" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="store-max-attempts">Max Downloads Per Link (1&ndash;25)</label>
+                    <input type="number" id="store-max-attempts" min="1" max="25" required />
+                  </div>
+                </div>
+
+                <div class="admin-inline-actions">
+                  <button type="submit" class="btn btn-primary btn-sm" id="admin-store-save-btn">
+                    Save Store Settings
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="admin-store-reset-btn">
+                    Reset to Defaults
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Tab 3B: Full Website Content & Media CMS -->
+          <div class="admin-tab-panel" id="tab-content" role="tabpanel" hidden>
+            <div class="admin-card admin-settings-card cms-toolbar-card">
+              <div class="admin-section-title-row">
+                <div>
+                  <h2>Full Website Content &amp; Media Editor</h2>
+                  <p class="admin-card-desc">
+                    Customize theme colors, edit any text, header menu, hero copy, image, card, FAQ item, or toggle visibility to hide/remove any section live.
+                  </p>
+                </div>
+                <div class="admin-meta-pills">
+                  <span class="admin-count-badge" id="cms-status-badge">Default Content</span>
+                </div>
+              </div>
+
+              <div class="cms-top-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="cms-save-top-btn">
+                  Save All Content &amp; Changes
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="cms-expand-all-btn">
+                  Expand All Sections
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="cms-collapse-all-btn">
+                  Collapse All
+                </button>
+                <button type="button" class="btn btn-danger-soft btn-sm" id="cms-reset-all-btn">
+                  Reset All Content Defaults
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-card admin-settings-card cms-media-panel">
+              <div class="admin-section-title-row">
+                <div>
+                  <h2>Website Images &amp; Visual Slots</h2>
+                  <p class="admin-card-desc">
+                    Upload replacement images (PNG, JPG, WebP up to 5 MB), reset to built-in artwork, or remove/hide any visual from the website.
+                  </p>
+                </div>
+              </div>
+              <div class="cms-media-grid" id="cms-media-grid"></div>
+            </div>
+
+            <div class="cms-sections-stack" id="cms-sections-container"></div>
+
+            <div class="cms-bottom-bar">
+              <button type="button" class="btn btn-primary btn-sm" id="cms-save-bottom-btn">
+                Save All Content &amp; Changes
+              </button>
+              <span class="admin-card-desc">Changes apply immediately across the live storefront.</span>
+            </div>
+          </div>
+
+          <!-- Tab 4: E-book, Cover & UPI Settings -->
+          <div class="admin-tab-panel" id="tab-settings" role="tabpanel" hidden>
+            <div class="admin-two-col">
+              <div class="admin-card admin-settings-card">
+                <h2>Full E-book PDF File</h2>
+                <p class="admin-card-desc" id="pdf-status-text">Checking private PDF file status...</p>
+                <form id="admin-pdf-form" class="admin-form">
+                  <div class="form-group">
+                    <label for="admin-pdf-input">Upload / Replace Full PDF (max 50 MB)</label>
+                    <input type="file" id="admin-pdf-input" accept="application/pdf,.pdf" />
+                  </div>
+                  <div class="admin-inline-actions">
+                    <button type="submit" class="btn btn-primary btn-sm" id="admin-pdf-upload-btn">
+                      Upload Full PDF
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="admin-pdf-download-btn" hidden>
+                      Download Current PDF
+                    </button>
+                    <button type="button" class="btn btn-danger-soft btn-sm" id="admin-pdf-delete-btn" hidden>
+                      Remove PDF
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="admin-card admin-settings-card">
+                <h2>Book Cover Image</h2>
+                <div class="admin-cover-preview-row">
+                  <img
+                    id="admin-cover-preview-img"
+                    src="/assets/images/ebook-cover.png"
+                    alt="Current E-book Cover"
+                    width="96"
+                    height="96"
+                  />
+                  <p class="admin-card-desc" id="cover-status-text">Default cover image active.</p>
+                </div>
+                <form id="admin-cover-form" class="admin-form">
+                  <div class="form-group">
+                    <label for="admin-cover-input">Upload Cover Image (PNG, JPG, WebP, max 5 MB)</label>
+                    <input type="file" id="admin-cover-input" accept="image/png,image/jpeg,image/webp" />
+                  </div>
+                  <div class="admin-inline-actions">
+                    <button type="submit" class="btn btn-primary btn-sm" id="admin-cover-upload-btn">
+                      Upload Cover
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="admin-cover-reset-btn">
+                      Reset to Default
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="admin-card admin-settings-card admin-upi-settings-card">
+              <h2>Direct Merchant UPI &amp; Payment Status</h2>
+              <p class="admin-card-desc" id="gateway-status-text">Checking Razorpay &amp; UPI configuration...</p>
+              <form id="admin-upi-form" class="admin-form">
+                <div class="admin-two-col">
+                  <div class="form-group">
+                    <label for="admin-upi-id">Merchant UPI ID (Optional if custom QR uploaded)</label>
+                    <input type="text" id="admin-upi-id" placeholder="e.g. gyansingh@okaxis" />
+                  </div>
+                  <div class="form-group">
+                    <label for="admin-payee-name">Payee Display Name</label>
+                    <input type="text" id="admin-payee-name" placeholder="Gyan Singh" />
+                  </div>
+                </div>
+
+                <div class="admin-qr-upload-box">
+                  <div class="admin-cover-preview-row" id="admin-upi-qr-preview-row" hidden>
+                    <img id="admin-upi-qr-preview" src="" alt="Custom UPI QR Preview" width="84" height="84" />
+                    <div>
+                      <strong class="admin-qr-label">Custom UPI QR Active</strong>
+                      <p class="admin-card-desc">Customers see this QR when paying via Direct UPI.</p>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="admin-upi-qr-input">Upload Custom UPI QR Image (Optional PNG/JPG/WebP, auto-resized under 320 KB)</label>
+                    <input type="file" id="admin-upi-qr-input" accept="image/png,image/jpeg,image/webp" />
+                  </div>
+                </div>
+
+                <div class="admin-inline-actions">
+                  <button type="submit" class="btn btn-primary btn-sm" id="admin-upi-save-btn">
+                    Save UPI Settings
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="admin-upi-qr-clear-btn" hidden>
+                    Clear Custom QR Only
+                  </button>
+                  <button type="button" class="btn btn-danger-soft btn-sm" id="admin-upi-reset-btn">
+                    Reset All UPI Settings
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Tab 5: Account & Security -->
+          <div class="admin-tab-panel" id="tab-account" role="tabpanel" hidden>
+            <div class="admin-account-stack">
+              <div class="admin-card admin-settings-card admin-account-card">
+                <div class="admin-section-title-row">
+                  <div>
+                    <h2>Private Admin URL (Hide /admin)</h2>
+                    <p class="admin-card-desc" id="route-status-text">
+                      Set a secret custom path so /admin returns 404 Not Found and only you know the private link to open this dashboard.
+                    </p>
+                  </div>
+                  <span class="admin-count-badge" id="route-mode-badge">Default /admin</span>
+                </div>
+
+                <div class="admin-private-url-box">
+                  <div class="admin-private-url-copy">
+                    <span class="admin-private-url-label">Your Active Private Admin Link</span>
+                    <code class="admin-link-code" id="current-admin-url-code">/admin</code>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-xs" id="copy-admin-url-btn">
+                    Copy Private Link
+                  </button>
+                </div>
+
+                <form id="admin-route-form" class="admin-form" novalidate>
+                  <div class="form-group">
+                    <label for="account-admin-slug">Custom Secret Path (6&ndash;48 chars: lowercase letters, numbers, hyphens)</label>
+                    <div class="slug-input-row">
+                      <span class="slug-prefix" aria-hidden="true">/</span>
+                      <input
+                        type="text"
+                        id="account-admin-slug"
+                        maxlength="48"
+                        autocomplete="off"
+                        placeholder="e.g. owner-7a9c2e1b or gyan-private-portal"
+                      />
+                      <button type="button" class="btn btn-secondary btn-xs" id="account-generate-slug-btn">
+                        Generate Secret
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="admin-inline-actions">
+                    <button type="submit" class="btn btn-primary btn-sm" id="admin-route-save-btn">
+                      Save &amp; Switch Private URL
+                    </button>
+                    <button type="button" class="btn btn-danger-soft btn-sm" id="admin-route-reset-btn">
+                      Reset to /admin
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="admin-card admin-settings-card admin-account-card">
+                <div class="admin-section-title-row">
+                  <div>
+                    <h2>Admin Login Credentials &amp; Security</h2>
+                    <p class="admin-card-desc" id="account-status-text">
+                      Change your Admin User ID or password anytime. All active tokens are cryptographically signed on the server.
+                    </p>
+                  </div>
+                  <span class="admin-count-badge" id="account-mode-badge">Dashboard Managed</span>
+                </div>
+
+                <form id="admin-credentials-form" class="admin-form" novalidate>
+                  <div class="form-group">
+                    <label for="account-current-password">Current Password <span class="required-mark" aria-hidden="true">*</span></label>
+                    <div class="password-input-wrap">
+                      <input
+                        type="password"
+                        id="account-current-password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Verify your current password"
+                      />
+                      <button
+                        type="button"
+                        class="password-toggle-btn"
+                        data-toggle-password="account-current-password"
+                        aria-label="Show current password"
+                      >
+                        Show
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="account-new-user-id">Admin User ID</label>
+                    <input
+                      type="text"
+                      id="account-new-user-id"
+                      required
+                      autocomplete="username"
+                      placeholder="e.g. gyan.admin"
+                    />
+                  </div>
+
+                  <div class="admin-two-col">
+                    <div class="form-group">
+                      <label for="account-new-password">New Password (leave blank to keep current)</label>
+                      <div class="password-input-wrap">
+                        <input
+                          type="password"
+                          id="account-new-password"
+                          minlength="8"
+                          autocomplete="new-password"
+                          placeholder="Min 8 characters"
+                        />
+                        <button
+                          type="button"
+                          class="password-toggle-btn"
+                          data-toggle-password="account-new-password"
+                          aria-label="Show new password"
+                        >
+                          Show
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="account-confirm-password">Confirm New Password</label>
+                      <div class="password-input-wrap">
+                        <input
+                          type="password"
+                          id="account-confirm-password"
+                          minlength="8"
+                          autocomplete="new-password"
+                          placeholder="Repeat new password"
+                        />
+                        <button
+                          type="button"
+                          class="password-toggle-btn"
+                          data-toggle-password="account-confirm-password"
+                          aria-label="Show confirm password"
+                        >
+                          Show
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="admin-inline-actions">
+                    <button type="submit" class="btn btn-primary btn-sm" id="admin-credentials-save-btn">
+                      Update Admin Credentials
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script defer src="/js/admin.js"></script>
+  </body>
+</html>

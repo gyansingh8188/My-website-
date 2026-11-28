@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /private_storage/
+Disallow: /order/
+
+Sitemap: https://6000englishentries.in/sitemap.xml

@@ -1,0 +1,72 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["private_storage/**"]
+
+# API routes routed cleanly to Netlify Serverless Functions
+[[redirects]]
+  from = "/api/config/public"
+  to = "/.netlify/functions/public-config"
+  status = 200
+
+[[redirects]]
+  from = "/api/payments/create-order"
+  to = "/.netlify/functions/create-order"
+  status = 200
+
+[[redirects]]
+  from = "/api/payments/verify"
+  to = "/.netlify/functions/verify-payment"
+  status = 200
+
+[[redirects]]
+  from = "/api/payments/webhook"
+  to = "/.netlify/functions/razorpay-webhook"
+  status = 200
+
+[[redirects]]
+  from = "/api/downloads/:token"
+  to = "/.netlify/functions/download-ebook?token=:token"
+  status = 200
+
+[[redirects]]
+  from = "/api/support"
+  to = "/.netlify/functions/support"
+  status = 200
+
+[[redirects]]
+  from = "/api/sample-download"
+  to = "/.netlify/functions/sample-download"
+  status = 200
+
+[[redirects]]
+  from = "/api/payments/create-upi-qr"
+  to = "/.netlify/functions/create-upi-qr"
+  status = 200
+
+[[redirects]]
+  from = "/api/payments/qr-status/:orderId"
+  to = "/.netlify/functions/qr-status?orderId=:orderId"
+  status = 200
+
+# SPA client-side routes fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store, private"

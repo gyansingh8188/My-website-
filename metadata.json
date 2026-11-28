@@ -1,0 +1,6 @@
+{
+  "name": "6000 English Learning Entries",
+  "description": "Master 6,000 English learning entries with easy Hinglish meanings, practical examples and ready-to-use sentences in a 192-page digital PDF E-book by Gyan Singh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
